@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no" />
+  <title>维修/服务上报表单（移动端）</title>
+  <style>
+    :root{--accent:#0ea5a4;--bg:#f6f7fb;--card:#ffffff}
+    html,body{height:100%;margin:0;font-family: system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,'Noto Sans',"PingFang SC","Hiragino Sans GB"}
+    body{background:var(--bg);color:#0f172a}
+    .wrap{max-width:760px;margin:0 auto;padding:16px}
+    .card{background:var(--card);border-radius:12px;padding:14px;box-shadow:0 6px 18px rgba(12,16,25,0.06)}
+    h1{font-size:20px;margin:0 0 12px}
+    .row{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+    label{font-size:13px;color:#334155}
+    input[type=text], input[type=tel], textarea, select{width:100%;padding:10px;border-radius:8px;border:1px solid #e6eef6;font-size:15px}
+    textarea{min-height:80px;resize:vertical}
+    .two{display:flex;gap:10px}
+    .two > *{flex:1}
+    .btn{display:inline-block;padding:10px 14px;border-radius:10px;background:var(--accent);color:#fff;border:0;font-weight:600}
+    .btn.ghost{background:transparent;color:var(--accent);border:1px solid rgba(14,165,164,0.12)}
+    .small{font-size:13px;padding:8px 10px}
+    .img-preview{width:100%;height:220px;background:#eef2f7;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+    .img-preview img{width:100%;height:100%;object-fit:cover}
+    .meta{font-size:12px;color:#64748b}
+    .actions{display:flex;gap:10px;align-items:center}
+    .notice{font-size:12px;color:#475569}
+    footer{margin-top:14px;text-align:center;color:#94a3b8;font-size:13px}
+    .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(2,6,23,0.45);z-index:80}
+    .modal.open{display:flex}
+    .modal .cam{width:100%;max-width:640px;background:#fff;border-radius:12px;padding:12px}
+    video{width:100%;height:360px;background:#000;border-radius:8px;object-fit:cover}
+    .result{padding:8px;margin-top:8px;background:#f1f5f9;border-radius:8px}
+    @media (max-width:420px){.img-preview{height:180px} video{height:260px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>服务上报表单</h1>
+      <p style="font-size:13px;color:#888;margin-bottom:8px;">若扫码失败，请在浏览器设置中手动允许本网站使用摄像头权限（需 HTTPS 环境）。</p>
+      <form id="reportForm">
+        <div class="row">
+          <label for="customerName">客户名称</label>
+          <input id="customerName" name="customerName" type="text" placeholder="输入客户名称" required />
+        </div>
+        <div class="row two">
+          <div>
+            <label for="customerPhone">客服电话</label>
+            <input id="customerPhone" name="customerPhone" type="tel" inputmode="tel" placeholder="例如：+8613812345678" />
+          </div>
+          <div>
+            <label for="serviceProviderPhone">服务商电话</label>
+            <input id="serviceProviderPhone" name="serviceProviderPhone" type="tel" inputmode="tel" placeholder="服务商电话号码" />
+          </div>
+        </div>
+        <div class="row">
+          <label for="customerAddress">客户地址</label>
+          <input id="customerAddress" name="customerAddress" type="text" placeholder="输入详细地址" />
+        </div>
+        <div class="row two">
+          <div>
+            <label for="productName">产品名称</label>
+            <input id="productName" name="productName" type="text" placeholder="例如：空调/冰箱" />
+          </div>
+          <div>
+            <label for="productModel">产品型号</label>
+            <input id="productModel" name="productModel" type="text" placeholder="例如：X1000" />
+          </div>
+        </div>
+        <div class="row two">
+          <div>
+            <label for="serialNumber">产品序列号</label>
+            <div style="display:flex;gap:8px;align-items:center">
+              <input id="serialNumber" name="serialNumber" type="text" placeholder="手动输入或扫码获取" />
+              <button type="button" id="scanBtn" class="btn ghost small">扫码</button>
+            </div>
+          </div>
+          <div>
+            <label for="serviceProvider">服务商名称</label>
+            <input id="serviceProvider" name="serviceProvider" type="text" placeholder="服务商/维修公司名称" />
+          </div>
+        </div>
+        <div class="row">
+          <label for="serviceLocation">服务位置</label>
+          <input id="serviceLocation" name="serviceLocation" type="text" placeholder="例如：机房/客厅/楼顶" />
+        </div>
+        <div class="row">
+          <label>上传产品/故障照片（拍照或相册）</label>
+          <div class="img-preview" id="imgPreview"><span class="meta">暂无图片</span></div>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <input id="imageFile" type="file" accept="image/*" capture="environment" style="display:none" />
+            <button type="button" id="takePhoto" class="btn small">拍照/选择图片</button>
+            <button type="button" id="removePhoto" class="btn ghost small">移除图片</button>
+          </div>
+        </div>
+        <div class="row">
+          <label for="remark">备注（可选）</label>
+          <textarea id="remark" name="remark" placeholder="填写额外信息"></textarea>
+        </div>
+        <div class="row actions">
+          <button type="submit" id="submitBtn" class="btn">提交</button>
+          <div class="notice" id="status">准备就绪</div>
+        </div>
+      </form>
+      <footer>需 HTTPS 环境访问，数据将以 multipart/form-data 上传</footer>
+    </div>
+  </div>
+  <div id="camModal" class="modal" role="dialog" aria-hidden="true">
+    <div class="cam">
+      <video id="camVideo" autoplay muted playsinline></video>
+      <div style="display:flex;gap:8px;margin-top:8px;align-items:center;justify-content:space-between">
+        <div class="result" id="scanResult">等待识别...</div>
+        <div style="display:flex;gap:8px">
+          <button id="stopScan" class="btn ghost small">关闭</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="https://unpkg.com/@zxing/library@0.19.1/umd/index.min.js"></script>
+  <script>
+    const UPLOAD_URL = '/api/report/upload';
+    const form = document.getElementById('reportForm');
+    const imgInput = document.getElementById('imageFile');
+    const imgPreview = document.getElementById('imgPreview');
+    const takePhotoBtn = document.getElementById('takePhoto');
+    const removePhotoBtn = document.getElementById('removePhoto');
+    const status = document.getElementById('status');
+    const submitBtn = document.getElementById('submitBtn');
+    let currentImageFile = null;
+    takePhotoBtn.addEventListener('click', ()=> imgInput.click());
+    imgInput.addEventListener('change', handleImageSelected);
+    removePhotoBtn.addEventListener('click', ()=>{currentImageFile=null;imgInput.value='';renderPreview();});
+    function handleImageSelected(e){const f=e.target.files&&e.target.files[0];if(!f)return;if(!f.type.startsWith('image/')){alert('请选择图片文件');return;}currentImageFile=f;renderPreview();}
+    function renderPreview(){imgPreview.innerHTML='';if(!currentImageFile){imgPreview.innerHTML='<span class="meta">暂无图片</span>';return;}const url=URL.createObjectURL(currentImageFile);const img=document.createElement('img');img.onload=()=>URL.revokeObjectURL(url);img.src=url;imgPreview.appendChild(img);}
+    form.addEventListener('submit', async (ev)=>{ev.preventDefault();submitBtn.disabled=true;status.textContent='正在上传...';const fd=new FormData();const fields=['customerName','customerPhone','customerAddress','productName','productModel','serialNumber','serviceProvider','serviceLocation','serviceProviderPhone','remark'];fields.forEach(k=>{const el=document.getElementById(k);if(el)fd.append(k,el.value||'');});if(currentImageFile)fd.append('photo',currentImageFile,currentImageFile.name);try{const res=await fetch(UPLOAD_URL,{method:'POST',body:fd});if(!res.ok)throw new Error(`服务器返回 ${res.status}`);status.textContent='上传成功';alert('提交成功');form.reset();currentImageFile=null;renderPreview();}catch(err){console.error(err);status.textContent='上传失败';alert('上传失败：'+err.message);}finally{submitBtn.disabled=false;}});
+
+    const camModal=document.getElementById('camModal');const camVideo=document.getElementById('camVideo');const scanBtn=document.getElementById('scanBtn');const stopScanBtn=document.getElementById('stopScan');const scanResult=document.getElementById('scanResult');const serialInput=document.getElementById('serialNumber');
+    let stream=null;let scanning=false;let scanInterval=null;const ZXing=window.ZXing;let zxingReader=null;
+    scanBtn.addEventListener('click',openScanner);stopScanBtn.addEventListener('click',closeScanner);
+
+    async function openScanner(){
+      camModal.classList.add('open');camModal.setAttribute('aria-hidden','false');scanResult.textContent='启动摄像头...';
+      try{
+        // 新增：显式检查与请求摄像头权限
+        if(navigator.permissions){
+          try{const perm=await navigator.permissions.query({name:'camera'});if(perm.state==='denied'){alert('摄像头权限被拒绝，请到浏览器设置中允许访问摄像头');closeScanner();return;}}catch(err){}
+        }
+        stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}});
+        camVideo.srcObject=stream;await camVideo.play();scanning=true;scanResult.textContent='扫码中...';
+        if('BarcodeDetector'in window){const detector=new BarcodeDetector({formats:['qr_code','code_128','ean_13']});detectWithBarcodeDetector(detector);}else if(ZXing&&ZXing.BrowserMultiFormatReader){zxingReader=new ZXing.BrowserMultiFormatReader();zxingReader.decodeFromVideoElementContinuously(camVideo,(result,err)=>{if(result)onScanSuccess(result.getText());});}else{scanResult.textContent='无法识别，请手动输入';}
+      }catch(err){console.error(err);alert('无法打开摄像头：'+err.message+'\n请确认浏览器已授予摄像头权限（需 HTTPS）');closeScanner();}
+    }
+    async function detectWithBarcodeDetector(detector){scanInterval=setInterval(async()=>{try{const bitmap=await createImageBitmap(camVideo);const barcodes=await detector.detect(bitmap);if(barcodes&&barcodes.length)onScanSuccess(barcodes[0].rawValue||'');}catch(err){}},300);}
+    function onScanSuccess(text){if(!scanning)return;scanning=false;scanResult.textContent='识别到：'+text;serialInput.value=text;setTimeout(closeScanner,600);}
+    function closeScanner(){camModal.classList.remove('open');camModal.setAttribute('aria-hidden','true');scanResult.textContent='等待识别...';scanning=false;if(scanInterval){clearInterval(scanInterval);scanInterval=null;}if(zxingReader&&zxingReader.reset)try{zxingReader.reset();}catch(e){}if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}camVideo.srcObject=null;}
+    window.addEventListener('beforeunload',()=>{closeScanner();});
+    renderPreview();
+  </script>
+</body>
+</html>
